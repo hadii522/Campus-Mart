@@ -1,5 +1,7 @@
 # Engineering log
 
+The browser workflow pins Ubuntu 24.04, which is supported by its pinned Playwright browser build. The moving `ubuntu-latest` runner selected Ubuntu 26.04 and failed before running tests; runner compatibility is now explicit.
+
 ## 9 December 2026 — Hiring-readiness fixes
 
 | Problem                                                                   | Fix                                                                               | Verification                                     |

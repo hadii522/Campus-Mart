@@ -48,7 +48,7 @@ export default function Register() {
           phone,
           department,
           password,
-        })
+        }),
       ).unwrap()
       dispatch(fetchProducts({}))
     } catch {
@@ -60,15 +60,13 @@ export default function Register() {
     <div className="narrow">
       <h1 className="pageTitle">Create your account</h1>
       <p className="pageSubtitle">
-        FAST University Lahore (NUCES) only: your email must end with{' '}
-        <code>@lhr.nu.edu.pk</code>. The server enforces the same rule.
+        FAST University Lahore (NUCES) only: your email must end with <code>@lhr.nu.edu.pk</code>. The server
+        enforces the same rule.
       </p>
 
       <form className="card" onSubmit={handleSubmit}>
         <div className="cardInner">
-          {localError || authError ? (
-            <div className="error">{localError || authError}</div>
-          ) : null}
+          {localError || authError ? <div className="error">{localError || authError}</div> : null}
 
           <label className="label" htmlFor="name">
             Full name
@@ -128,15 +126,12 @@ export default function Register() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            minLength={6}
+            minLength={8}
+            maxLength={128}
           />
 
           <div className="row" style={{ marginTop: 14 }}>
-            <button
-              className="btn btnPrimary"
-              type="submit"
-              disabled={authLoading}
-            >
+            <button className="btn btnPrimary" type="submit" disabled={authLoading}>
               {authLoading ? 'Please wait…' : 'Register'}
             </button>
             <Link className="btn" to="/login">

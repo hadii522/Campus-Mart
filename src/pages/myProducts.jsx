@@ -1,13 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import {
-  addItem,
-  updateItem,
-  deleteItem,
-  selectItemsForSeller,
-  CATEGORIES,
-} from '../store/itemsSlice'
+import { addItem, updateItem, deleteItem, selectItemsForSeller, CATEGORIES } from '../store/itemsSlice'
 import { selectUserProfile } from '../store/usersSlice'
 import { formatCurrency } from '../utils/format.js'
 
@@ -43,7 +37,9 @@ export default function MyProducts() {
     setForm(emptyForm)
   }
 
-  function handleSubmit(e) {
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  async function handleSubmit(e) {
     e.preventDefault()
     if (!profile) return
 
@@ -55,47 +51,47 @@ export default function MyProducts() {
       imageUrl: form.imageUrl.trim() || undefined,
     }
 
-    if (editingId) {
-      dispatch(
-        updateItem({
-          id: editingId,
-          ...payloadBase,
-        })
-      )
+    setSaving(true)
+    setError('')
+    try {
+      await dispatch(
+        editingId ? updateItem({ id: editingId, ...payloadBase }) : addItem(payloadBase),
+      ).unwrap()
       cancelEdit()
-      return
+    } catch (error) {
+      setError(String(error))
+    } finally {
+      setSaving(false)
     }
-
-    dispatch(
-      addItem({
-        sellerId: profile.id,
-        ...payloadBase,
-      })
-    )
-    setForm(emptyForm)
   }
-
-  function handleDelete(id) {
+  async function handleDelete(id) {
     if (!window.confirm('Delete this listing?')) return
-    dispatch(deleteItem(id))
-    if (editingId === id) cancelEdit()
+    try {
+      await dispatch(deleteItem(id)).unwrap()
+      if (editingId === id) cancelEdit()
+    } catch (error) {
+      setError(String(error))
+    }
   }
 
   return (
     <div>
       <h1 className="pageTitle">My listings</h1>
       <p className="pageSubtitle">
-        Edit, add, or remove listings. Prices are in PKR. Optional image URL;
-        if you skip it, we pick a stock photo for your category.
+        Edit, add, or remove listings. Prices are in PKR. Optional image URL; if you skip it, we pick a stock
+        photo for your category.
       </p>
 
       <div className="grid2 myProductsLayout">
         <section className="card">
           <div className="cardInner">
-            <h2 className="sectionTitle">
-              {editingId ? 'Edit listing' : 'New listing'}
-            </h2>
+            <h2 className="sectionTitle">{editingId ? 'Edit listing' : 'New listing'}</h2>
             <form onSubmit={handleSubmit}>
+              {error && (
+                <p role="alert" className="error">
+                  {error}
+                </p>
+              )}
               <label className="label" htmlFor="ptitle">
                 Title
               </label>
@@ -114,9 +110,7 @@ export default function MyProducts() {
                 id="pdesc"
                 className="textarea"
                 value={form.description}
-                onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
               />
 
               <div className="grid2">
@@ -130,9 +124,7 @@ export default function MyProducts() {
                     type="number"
                     min={0}
                     value={form.price}
-                    onChange={(e) =>
-                      setForm({ ...form, price: e.target.value })
-                    }
+                    onChange={(e) => setForm({ ...form, price: e.target.value })}
                     required
                   />
                 </div>
@@ -144,9 +136,7 @@ export default function MyProducts() {
                     id="pcat"
                     className="select"
                     value={form.category}
-                    onChange={(e) =>
-                      setForm({ ...form, category: e.target.value })
-                    }
+                    onChange={(e) => setForm({ ...form, category: e.target.value })}
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c.value} value={c.value}>
@@ -166,21 +156,15 @@ export default function MyProducts() {
                 type="url"
                 placeholder="https://…"
                 value={form.imageUrl}
-                onChange={(e) =>
-                  setForm({ ...form, imageUrl: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
               />
 
               <div className="row" style={{ marginTop: 14 }}>
-                <button className="btn btnPrimary" type="submit">
+                <button className="btn btnPrimary" type="submit" disabled={saving}>
                   {editingId ? 'Save changes' : 'Publish listing'}
                 </button>
                 {editingId ? (
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={cancelEdit}
-                  >
+                  <button type="button" className="btn" onClick={cancelEdit}>
                     Cancel
                   </button>
                 ) : null}
@@ -202,23 +186,13 @@ export default function MyProducts() {
                       <Link to={`/products/${it.id}`} className="myListTitle">
                         {it.title}
                       </Link>
-                      <p className="muted small">
-                        {formatCurrency(it.price)}
-                      </p>
+                      <p className="muted small">{formatCurrency(it.price)}</p>
                     </div>
                     <div className="row">
-                      <button
-                        type="button"
-                        className="btn btnPrimary"
-                        onClick={() => startEdit(it)}
-                      >
+                      <button type="button" className="btn btnPrimary" onClick={() => startEdit(it)}>
                         Edit
                       </button>
-                      <button
-                        type="button"
-                        className="btn btnDanger"
-                        onClick={() => handleDelete(it.id)}
-                      >
+                      <button type="button" className="btn btnDanger" onClick={() => handleDelete(it.id)}>
                         Delete
                       </button>
                     </div>

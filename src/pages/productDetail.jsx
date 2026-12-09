@@ -1,7 +1,9 @@
+import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { formatCurrency, formatDateTime } from '../utils/format.js'
-import { CATEGORIES } from '../store/itemsSlice'
+import { api } from '../api/client.js'
+import { CATEGORIES, fetchProduct } from '../store/itemsSlice'
 import { selectUserProfile } from '../store/usersSlice'
 
 function categoryLabel(value) {
@@ -12,17 +14,33 @@ export default function ProductDetail() {
   const { id } = useParams()
   const item = useSelector((s) => s.item.itemsByID[id])
   const profile = useSelector(selectUserProfile)
-  const seller = useSelector((s) =>
-    item ? s.user.usersByID[item.sellerId] : null
-  )
+  const dispatch = useDispatch()
+  const seller = item?.seller
+  const status = useSelector((s) => s.item.status)
+  const [message, setMessage] = useState('')
+  const [notice, setNotice] = useState('')
+  useEffect(() => {
+    dispatch(fetchProduct(id))
+  }, [dispatch, id])
+  async function sendMessage(event) {
+    event.preventDefault()
+    setNotice('')
+    try {
+      await api('/messages', { method: 'POST', body: { productId: id, body: message } })
+      setMessage('')
+      setNotice('Message sent.')
+    } catch (error) {
+      setNotice(error.message)
+    }
+  }
+  if (!item && status === 'loading') return <p role="status">Loading listing…</p>
 
   if (!item) {
     return (
       <div>
         <h1 className="pageTitle">Listing not found</h1>
         <p className="pageSubtitle">
-          This item may have been removed.{' '}
-          <Link to="/products">Back to product listings</Link>
+          This item may have been removed. <Link to="/products">Back to product listings</Link>
         </p>
       </div>
     )
@@ -52,10 +70,22 @@ export default function ProductDetail() {
               </p>
               {isMine ? (
                 <p className="success">This is your listing.</p>
+              ) : profile ? (
+                <form onSubmit={sendMessage}>
+                  <label htmlFor="seller-message">Message seller</label>
+                  <textarea
+                    id="seller-message"
+                    className="textarea"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    required
+                    maxLength={2000}
+                  />
+                  <button className="btn btnPrimary">Send message</button>
+                  <p role="status">{notice}</p>
+                </form>
               ) : (
-                <button type="button" className="btn btnPrimary" disabled>
-                  Message seller (coming soon in Phase 2)
-                </button>
+                <Link to="/login">Log in to message the seller</Link>
               )}
             </div>
           </div>

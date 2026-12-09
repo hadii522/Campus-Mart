@@ -4,3 +4,11 @@ dist/
 .env.*
 .DS_Store
 *.log
+
+!.env.example
+phase2/server/uploads/
+data/
+playwright-report/
+test-results/
+
+!phase2/server/.env.example

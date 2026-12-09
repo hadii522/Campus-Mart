@@ -10,9 +10,8 @@ export default function Home() {
             <p className="eyebrow">FAST Lahore · @lhr.nu.edu.pk</p>
             <h1 className="heroTitle">Buy, sell and discover deals on CampusMart</h1>
             <p className="pageSubtitle heroLead">
-              Books, notes, gadgets, and hostel essentials — for FAST Lahore
-              students only. Prices in PKR; listings use sample data until the
-              MERN backend is connected.
+              Books, notes, gadgets, and hostel essentials — for FAST Lahore students. Listings are saved in
+              the marketplace database; prices are in PKR.
             </p>
             <ul className="trustStrip" aria-label="Highlights">
               <li>PKR pricing</li>
@@ -27,10 +26,6 @@ export default function Home() {
                 Create account
               </Link>
             </div>
-            <p className="hint">
-              Demo: <code>demo.student@lhr.nu.edu.pk</code> ·{' '}
-              <code>demo123</code>
-            </p>
           </div>
         </div>
       </section>
@@ -47,8 +42,7 @@ export default function Home() {
               </span>
               <h3 className="featureTitle">Campus-only</h3>
               <p className="muted">
-                Built for the FAST Lahore campus so buyers and sellers share the
-                same context and trust.
+                Built for the FAST Lahore campus so buyers and sellers share the same context and trust.
               </p>
             </div>
           </article>
@@ -59,8 +53,7 @@ export default function Home() {
               </span>
               <h3 className="featureTitle">Simple listings</h3>
               <p className="muted">
-                Post textbooks, notes, and accessories in minutes. Manage
-                everything from your dashboard.
+                Post textbooks, notes, and accessories in minutes. Manage everything from your dashboard.
               </p>
             </div>
           </article>
@@ -71,8 +64,8 @@ export default function Home() {
               </span>
               <h3 className="featureTitle">Search & filters</h3>
               <p className="muted">
-                Find what you need by category, price in rupees, and keywords —
-                try filters on the Product listings page.
+                Find what you need by category, price in rupees, and keywords — try filters on the Product
+                listings page.
               </p>
             </div>
           </article>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useSelector } from 'react-redux'
-import { selectAllItems, CATEGORIES } from '../store/itemsSlice'
+import { useDispatch, useSelector } from 'react-redux'
+import { selectAllItems, CATEGORIES, fetchProducts } from '../store/itemsSlice'
 import { formatCurrency } from '../utils/format.js'
 
 function categoryLabel(value) {
@@ -10,6 +10,8 @@ function categoryLabel(value) {
 
 export default function ProductList() {
   const items = useSelector(selectAllItems)
+  const dispatch = useDispatch()
+  const { status, error } = useSelector((s) => s.item)
   const [q, setQ] = useState('')
   const [category, setCategory] = useState('')
   const [minPrice, setMinPrice] = useState('')
@@ -34,10 +36,15 @@ export default function ProductList() {
     <div>
       <h1 className="pageTitle">Product listings</h1>
       <p className="pageSubtitle">
-        Search by keyword, filter by price range and category. All prices are in
-        Pakistani rupees (PKR).
+        Search by keyword, filter by price range and category. All prices are in Pakistani rupees (PKR).
       </p>
 
+      {status === 'loading' && <p role="status">Loading listings…</p>}
+      {error && (
+        <div role="alert" className="error">
+          {error} <button onClick={() => dispatch(fetchProducts())}>Retry</button>
+        </div>
+      )}
       <div className="card filters">
         <div className="cardInner filterCardInner">
           <h2 className="filterHeading">Filters</h2>
@@ -125,9 +132,7 @@ export default function ProductList() {
         ))}
       </div>
 
-      {filtered.length === 0 ? (
-        <p className="muted">No items match your filters.</p>
-      ) : null}
+      {filtered.length === 0 ? <p className="muted">No items match your filters.</p> : null}
     </div>
   )
 }

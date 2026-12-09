@@ -85,6 +85,11 @@ export default function Layout({ children }) {
                 Listings
               </NavLink>
               {profile ? (
+                <NavLink to="/messages" className={navItemClass}>
+                  Messages
+                </NavLink>
+              ) : null}
+              {profile ? (
                 <NavLink to="/my-products" className={navItemClass}>
                   My listings
                 </NavLink>
@@ -98,19 +103,13 @@ export default function Layout({ children }) {
 
             <div className="navActions">
               {profile ? (
-                <NavLink
-                  to="/profile"
-                  className={navUserClass}
-                  title="Your profile"
-                >
+                <NavLink to="/profile" className={navUserClass} title="Your profile">
                   <span className="navUserAvatar" aria-hidden>
                     {initialsFromName(profile.name)}
                   </span>
                   <span className="navUserMeta">
                     <span className="navUserHi">Signed in</span>
-                    <span className="navUserName">
-                      {firstNameFromName(profile.name)}
-                    </span>
+                    <span className="navUserName">{firstNameFromName(profile.name)}</span>
                   </span>
                 </NavLink>
               ) : (
@@ -134,13 +133,11 @@ export default function Layout({ children }) {
         <div className="container footerInner">
           <div className="footerBrand">
             <span className="footerLogo">CampusMart</span>
-            <p className="footerTagline">
-              A trusted marketplace for FAST Lahore students.
-            </p>
+            <p className="footerTagline">A trusted marketplace for FAST Lahore students.</p>
           </div>
           <p className="footerMeta">
-            BDS-8B · MERN (Phase 2: Express, MongoDB, JWT). Emaan Munib
-            (22L-7509) · Aizaz Haider Goraya (22L-8371).
+            BDS-8B · MERN (Phase 2: Express, MongoDB, JWT). Emaan Munib (22L-7509) · Aizaz Haider Goraya
+            (22L-8371).
           </p>
         </div>
       </footer>

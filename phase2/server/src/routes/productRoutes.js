@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { listingInput } from '../utils/validation.js'
 import Product from '../models/Product.js'
 import { authRequired } from '../middleware/auth.js'
 import { uploadImage } from '../middleware/upload.js'
@@ -6,8 +7,7 @@ import { defaultImageForCategory } from '../utils/defaultImages.js'
 
 const router = Router()
 
-const publicBase =
-  process.env.PUBLIC_URL || `http://localhost:${process.env.PORT || 5000}`
+const publicBase = process.env.PUBLIC_URL || `http://localhost:${process.env.PORT || 5000}`
 
 function absImageUrl(url) {
   if (!url) return url
@@ -54,7 +54,9 @@ router.get('/', async (req, res) => {
       filter.price = { ...filter.price, $lte: max }
     }
     if (q && String(q).trim()) {
-      const esc = String(q).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const esc = String(q)
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
       const rx = new RegExp(esc, 'i')
       filter.$or = [{ title: rx }, { description: rx }]
     }
@@ -68,11 +70,11 @@ router.get('/', async (req, res) => {
         ...p,
         seller: p.seller,
         _id: p._id,
-      })
+      }),
     )
     res.json(mapped)
   } catch (e) {
-    console.error(e)
+    if (!e.status || e.status >= 500) console.error(e)
     res.status(500).json({ error: 'Failed to list products' })
   }
 })
@@ -89,7 +91,7 @@ router.get('/:id', async (req, res) => {
 
 router.post('/', authRequired, uploadImage.single('image'), async (req, res) => {
   try {
-    const { title, description, price, category, imageUrl } = req.body
+    const { title, description, price, category, imageUrl } = listingInput(req.body, req.method === 'PATCH')
     if (!title || price == null || !category) {
       return res.status(400).json({ error: 'title, price, and category are required' })
     }
@@ -102,7 +104,7 @@ router.post('/', authRequired, uploadImage.single('image'), async (req, res) => 
     const p = await Product.create({
       title: String(title).trim(),
       description: String(description || '').trim(),
-      price: Math.max(0, Math.floor(Number(price)) || 0),
+      price: price,
       category: String(category).toUpperCase(),
       imageUrl: img,
       seller: req.userId,
@@ -110,22 +112,30 @@ router.post('/', authRequired, uploadImage.single('image'), async (req, res) => 
     const full = await Product.findById(p._id).populate('seller', 'name email department')
     res.status(201).json(mapProduct(full))
   } catch (e) {
-    console.error(e)
-    res.status(500).json({ error: 'Could not create listing' })
+    if (!e.status || e.status >= 500) console.error(e)
+    res.status(e.status || 500).json({ error: e.status === 400 ? e.message : 'Could not create listing' })
   }
 })
 
-router.patch('/:id', authRequired, uploadImage.single('image'), async (req, res) => {
+async function listingOwner(req, res, next) {
   try {
-    const p = await Product.findById(req.params.id)
-    if (!p) return res.status(404).json({ error: 'Not found' })
-    if (p.seller.toString() !== req.userId) {
-      return res.status(403).json({ error: 'Not your listing' })
-    }
-    const { title, description, price, category, imageUrl } = req.body
+    const product = await Product.findById(req.params.id)
+    if (!product) return res.status(404).json({ error: 'Not found' })
+    if (product.seller.toString() !== req.userId) return res.status(403).json({ error: 'Not your listing' })
+    req.listing = product
+    next()
+  } catch {
+    return res.status(400).json({ error: 'Invalid listing ID' })
+  }
+}
+
+router.patch('/:id', authRequired, listingOwner, uploadImage.single('image'), async (req, res) => {
+  try {
+    const p = req.listing
+    const { title, description, price, category, imageUrl } = listingInput(req.body, req.method === 'PATCH')
     if (title != null) p.title = String(title).trim()
     if (description != null) p.description = String(description).trim()
-    if (price != null) p.price = Math.max(0, Math.floor(Number(price)) || 0)
+    if (price != null) p.price = price
     if (category != null) p.category = String(category).toUpperCase()
     if (req.file) p.imageUrl = `/uploads/${req.file.filename}`
     else if (imageUrl != null && String(imageUrl).trim()) p.imageUrl = String(imageUrl).trim()
@@ -134,8 +144,10 @@ router.patch('/:id', authRequired, uploadImage.single('image'), async (req, res)
     const full = await Product.findById(p._id).populate('seller', 'name email department')
     res.json(mapProduct(full))
   } catch (e) {
-    console.error(e)
-    res.status(500).json({ error: 'Could not update listing' })
+    if (!e.status || e.status >= 500) console.error(e)
+    res
+      .status(e.status || (e.name === 'CastError' ? 400 : 500))
+      .json({ error: e.status === 400 ? e.message : 'Could not update listing' })
   }
 })
 

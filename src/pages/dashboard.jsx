@@ -6,16 +6,14 @@ import { selectItemsForSeller } from '../store/itemsSlice'
 export default function Dashboard() {
   const profile = useSelector(selectUserProfile)
   const isAdmin = useSelector(selectIsAdmin)
-  const myItems = useSelector((s) =>
-    selectItemsForSeller(s, profile?.id)
-  )
+  const myItems = useSelector((s) => selectItemsForSeller(s, profile?.id))
 
   return (
     <div>
       <h1 className="pageTitle">Dashboard</h1>
       <p className="pageSubtitle">
-        Welcome back{profile?.name ? `, ${profile.name}` : ''}. Listings and
-        auth are backed by MongoDB and JWT (Phase 2).
+        Welcome back{profile?.name ? `, ${profile.name}` : ''}. Listings and auth are backed by MongoDB and
+        JWT (Phase 2).
       </p>
 
       <div className="grid2">
@@ -46,7 +44,7 @@ export default function Dashboard() {
 
         <section className="card">
           <div className="cardInner">
-            <h2 className="sectionTitle">Phase 2 delivered</h2>
+            <h2 className="sectionTitle">Application features</h2>
             <ul className="plainList">
               <li>Express REST API + MongoDB</li>
               <li>JWT login / register / protected routes</li>

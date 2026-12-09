@@ -13,6 +13,8 @@ router.post('/register', async (req, res) => {
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'Name, email, and password are required' })
     }
+    if (typeof password !== 'string' || password.length < 8 || password.length > 128)
+      return res.status(400).json({ error: 'Password must contain 8 to 128 characters' })
     if (!isFastLahoreEmail(email)) {
       return res.status(400).json({ error: 'Email must end with @lhr.nu.edu.pk' })
     }

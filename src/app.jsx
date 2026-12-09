@@ -10,6 +10,7 @@ import ProductDetail from './pages/productDetail.jsx'
 import MyProducts from './pages/myProducts.jsx'
 import UserProfile from './pages/userProfile.jsx'
 import Admin from './pages/admin.jsx'
+import Messages from './pages/messages.jsx'
 import AdminRoute from './components/AdminRoute.jsx'
 import './app.css'
 
@@ -22,6 +23,14 @@ export default function App() {
         <Route path="/listings" element={<ProductList />} />
         <Route path="/products/:id" element={<ProductDetail />} />
         <Route path="/login" element={<Login />} />
+        <Route
+          path="/messages"
+          element={
+            <ProtectedRoute>
+              <Messages />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/register" element={<Register />} />
         <Route
           path="/dashboard"
